@@ -237,3 +237,25 @@ test_that("na.action survives re-evaluation (#295)", {
   # the default stays out of the list
   expect_false("na.action" %in% names(seas(APNA)$list))
 })
+
+test_that("udg() parses history statistics by period and by year (#367)", {
+  m <- seas(AirPassengers, x11 = "", history.estimates = "sadj")
+
+  v <- udg(m, c("r01.lag00.aar.all", "r01.lag00.aar.p01", "r01.lag00.aar.y01"))
+  expect_type(v, "double")
+  expect_length(v, 3)
+  expect_equal(unname(v[2]), 0.38046207, tolerance = 1e-6)
+  expect_equal(unname(v[3]), 1.19121464, tolerance = 1e-6)
+
+  l <- udg(m, c("r01.lag00.aar.p01", "r01.lag00.aar.y01"), simplify = FALSE)
+  expect_type(l, "list")
+  expect_identical(names(l$r01.lag00.aar.p01), "Jan")
+  expect_identical(names(l$r01.lag00.aar.y01), "1955")
+
+  mq <- seas(austres, x11 = "", history.estimates = "sadj")
+  lq <- udg(mq, c("r01.lag00.aar.p01", "r01.lag00.aar.y01"), simplify = FALSE)
+  expect_type(lq$r01.lag00.aar.p01, "double")
+  expect_type(lq$r01.lag00.aar.y01, "double")
+  expect_identical(names(lq$r01.lag00.aar.p01), "1st")
+  expect_identical(names(lq$r01.lag00.aar.y01), "1986")
+})

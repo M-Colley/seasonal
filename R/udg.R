@@ -91,6 +91,22 @@ udg <- function(x, stats = NULL, simplify = TRUE, fail = TRUE){
     # time spans
     is.long[grepl("span$", names(zc))] <- FALSE
 
+    # history statistics by period or year: "<label> <value>"
+    is.hist <- grepl("^r\\d+\\..*\\.[py]\\d+$", names(zc))
+    if (any(is.hist)){
+      hsplit <- strsplit(trimws(as.character(zc[is.hist])), split = " +")
+      hl <- lapply(hsplit, function(e){
+        if (length(e) == 2L){
+          val <- type.convert(e[2], as.is = TRUE)
+          if (is.numeric(val)) return(setNames(as.numeric(val), e[1]))
+        }
+        e
+      })
+      names(hl) <- names(zc[is.hist])
+      z[which(is.char)[is.hist]] <- hl
+      is.long[is.hist] <- FALSE
+    }
+
     # split at spaces and convert to numeric
     if (any(is.long)){
       lsplit <- strsplit(as.character(zc[is.long]), split = " +")
@@ -99,7 +115,7 @@ udg <- function(x, stats = NULL, simplify = TRUE, fail = TRUE){
 
       names(ll) <- names(zc[is.long])
       # plug in back
-      z[is.char][is.long] <- ll
+      z[which(is.char)[is.long]] <- ll
     }
   }
   z <- if (simplify) simplify2array(z) else z
